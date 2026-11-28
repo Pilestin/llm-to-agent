@@ -1,0 +1,801 @@
+<title>Agent Atölyesi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,650;12..96,700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="site.css">
+
+<div class="topbar">
+  <button class="btn sm" id="menu-btn" type="button" aria-label="Menüyü aç">☰ Modüller</button>
+  <b style="font-family:var(--font-display)">Agent Atölyesi</b>
+</div>
+
+<div class="shell">
+  <aside class="side" aria-label="Modüller">
+    <a class="brand" href="#giris">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1" y="1" width="32" height="32" rx="9" fill="none" stroke="var(--cobalt)" stroke-width="2"/>
+        <circle cx="10" cy="11" r="3.2" fill="var(--cobalt)"/><circle cx="24" cy="11" r="3.2" fill="var(--ink-3)"/>
+        <circle cx="17" cy="24" r="3.6" fill="var(--amber)"/>
+        <path d="M12.5 13 15.5 21M21.5 13 18.5 21M13 11h8" stroke="var(--ink-3)" stroke-width="1.6" fill="none"/>
+      </svg>
+      <span><b>Agent Atölyesi</b><small>LLM → LANGGRAPH → ÜRETİM</small></span>
+    </a>
+    <div class="progress"><small id="prog-txt">0 / 12 modül tamamlandı</small><div class="bar"><i id="prog-bar"></i></div></div>
+    <nav class="nav">
+      <a href="#giris" data-view="giris"><span class="num">00</span><span>Harita</span><i class="tick"></i></a>
+      <div class="nav-group">Temeller</div>
+      <a href="#llm" data-view="llm"><span class="num">01</span><span>LLM nasıl çalışır</span><i class="tick"></i></a>
+      <a href="#tools" data-view="tools"><span class="num">02</span><span>Tool calling</span><i class="tick"></i></a>
+      <a href="#agent" data-view="agent"><span class="num">03</span><span>Agent döngüsü</span><i class="tick"></i></a>
+      <div class="nav-group">LangChain ekosistemi</div>
+      <a href="#langchain" data-view="langchain"><span class="num">04</span><span>LangChain ve LCEL</span><i class="tick"></i></a>
+      <a href="#langgraph" data-view="langgraph"><span class="num">05</span><span>LangGraph</span><i class="tick"></i></a>
+      <a href="#hafiza" data-view="hafiza"><span class="num">06</span><span>Hafıza ve insan onayı</span><i class="tick"></i></a>
+      <a href="#rag" data-view="rag"><span class="num">07</span><span>RAG ve embedding</span><i class="tick"></i></a>
+      <a href="#multi" data-view="multi"><span class="num">08</span><span>Multi-agent desenleri</span><i class="tick"></i></a>
+      <a href="#langsmith" data-view="langsmith"><span class="num">09</span><span>LangSmith</span><i class="tick"></i></a>
+      <div class="nav-group">Pusula</div>
+      <a href="#frameworkler" data-view="frameworkler"><span class="num">10</span><span>Framework karşılaştırma</span><i class="tick"></i></a>
+      <a href="#proje" data-view="proje"><span class="num">11</span><span>Filo Pilot projesi</span><i class="tick"></i></a>
+    </nav>
+    <div class="side-foot">
+      <button class="btn sm" id="theme-btn" type="button">◐ Tema</button>
+      <button class="btn sm ghost" id="reset-btn" type="button">İlerlemeyi sıfırla</button>
+    </div>
+  </aside>
+  <div class="scrim"></div>
+
+  <main id="main">
+
+<!-- ======================================================================= 00 GİRİŞ -->
+<section class="view" data-view="giris">
+  <div class="split" style="align-items:center">
+    <div class="head">
+      <span class="eyebrow">LangChain · LangGraph · LangSmith · Türkçe atölye</span>
+      <h1>Bir dil modelini iş yapan bir agent'a dönüştür.</h1>
+      <p class="lede">Bu atölye token'dan başlıyor ve üretimde çalışan, insan onaylı, izlenebilir bir agent'la bitiyor. Her modülde önce kavramı okursun, sonra bir tezgahta onu elinle çalıştırırsın, en son repodaki Python dersini kendi Ollama modelinle koşarsın.</p>
+      <div class="controls" style="margin-top:6px">
+        <a class="btn primary" href="#llm">Baştan başla →</a>
+        <a class="btn" href="#agent">Doğrudan agent döngüsüne git</a>
+      </div>
+    </div>
+    <div class="bench" style="position:relative">
+      <canvas id="eco-canvas" style="display:block;width:100%;height:380px;cursor:grab" aria-label="LangChain ekosisteminin 3B haritası"></canvas>
+      <div id="eco-info" class="card" style="position:absolute;left:12px;bottom:12px;right:12px;max-width:340px;box-shadow:var(--shadow)">
+        <span class="k">ekosistem haritası</span>
+        <h4>Sürükle, döndür, bir düğüme tıkla</h4>
+        <p>Merkezde LangGraph çalışma zamanı var. Etrafında bileşenler, modeller ve gözlem katmanı dönüyor.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols-3">
+    <div class="card"><span class="k">bileşenler</span><h4>LangChain</h4><p>Modeller, mesajlar, prompt'lar, araçlar ve retriever'lar için <b>ortak arayüz</b>. v1 ile gelen <code>create_agent</code> ve middleware sistemi de burada. Sağlayıcı değiştirmek tek satırlık bir iş.</p></div>
+    <div class="card"><span class="k">çalışma zamanı</span><h4>LangGraph</h4><p>Agent'ı bir <b>durum makinesi</b> olarak çalıştıran motor. Düğümler, kenarlar, döngüler, checkpoint, interrupt ve streaming burada. <code>create_agent</code> de içeride bir LangGraph grafiği üretir.</p></div>
+    <div class="card"><span class="k">gözlem</span><h4>LangSmith</h4><p>Her LLM ve araç çağrısını iç içe bir <b>trace</b> olarak kaydeden platform. Veri kümeleri ve değerlendiricilerle "bu değişiklik agent'ı iyileştirdi mi?" sorusuna sayıyla cevap verirsin.</p></div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Öğrenme rotası</h3><span class="tag">her modül ↔ bir Python dersi</span></div>
+    <div class="bench-body scroll-x">
+      <table class="t" id="route-table">
+        <thead><tr><th>Modül</th><th>Ne öğreneceksin</th><th>Repodaki ders</th></tr></thead>
+        <tbody>
+          <tr><td>01 LLM nasıl çalışır</td><td>Token, olasılık, temperature, context window. Modelin hafızasız olması.</td><td><code>00_llm_nedir.py</code> <code>01_chat_model.py</code></td></tr>
+          <tr><td>02 Tool calling</td><td>Modelin fonksiyon "çağırması" aslında ne demek, JSON şema, ToolMessage.</td><td><code>03_structured_output.py</code> <code>04_tools.py</code></td></tr>
+          <tr><td>03 Agent döngüsü</td><td>ReAct döngüsünü 30 satırda sıfırdan yazmak.</td><td><code>05_agent_dongusu_sifirdan.py</code></td></tr>
+          <tr><td>04 LangChain ve LCEL</td><td>Runnable arayüzü, <code>|</code> zincirleri, create_agent, middleware kancaları.</td><td><code>02_prompt_ve_lcel.py</code> <code>10_create_agent_middleware.py</code></td></tr>
+          <tr><td>05 LangGraph</td><td>State, node, edge, reducer, koşullu kenar, döngü, streaming.</td><td><code>06_langgraph_temelleri.py</code> <code>07_langgraph_react.py</code></td></tr>
+          <tr><td>06 Hafıza ve insan onayı</td><td>Checkpointer, thread, zamanda yolculuk, <code>interrupt()</code> ve <code>Command(resume)</code>.</td><td><code>08_hafiza_checkpoint.py</code> <code>09_human_in_the_loop.py</code></td></tr>
+          <tr><td>07 RAG ve embedding</td><td>Vektör uzayı, chunking, benzerlik araması, agentic RAG.</td><td><code>11_rag.py</code></td></tr>
+          <tr><td>08 Multi-agent</td><td>Supervisor, handoff (swarm), paralel map-reduce, hiyerarşi.</td><td><code>12_multi_agent.py</code></td></tr>
+          <tr><td>09 LangSmith</td><td>Trace ağacı, @traceable, veri kümesi, değerlendirici, deney.</td><td><code>13_langsmith.py</code></td></tr>
+          <tr><td>10 Framework karşılaştırma</td><td>LangGraph, CrewAI, OpenAI Agents SDK, Claude Agent SDK, PydanticAI ve diğerleri.</td><td></td></tr>
+          <tr><td>11 Filo Pilot</td><td>Hepsinin birleştiği elektrikli filo operasyon agent'ı ve testleri.</td><td><code>proje/filo_asistani/</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="read">
+      <h2>Kurulum</h2>
+      <p>Repodaki <code>myenv</code> sanal ortamında gereken her şey kurulu. Yerel model olarak <b>qwen3:8b</b> kullanılıyor. Test ettik: Türkçe tool calling'i güvenilir yapıyor. Modeli değiştirmek istersen repo kökündeki <code>.env</code> dosyasında <code>LLM_MODEL</code> değerini düzenle.</p>
+      <div class="callout amber"><b>Not.</b> İlk çağrıda model belleğe yüklendiği için 10–25 saniye beklemek normal. Sonraki çağrılar çok daha hızlı.</div>
+    </div>
+    <div>
+<script type="text/x-code" data-lang="bash" data-file="PowerShell · llm-to-agent klasöründe">
+.\myenv\Scripts\Activate.ps1
+ollama list                      # qwen3:8b görünmeli
+python dersler/00_llm_nedir.py   # ilk ders
+python proje/filo_asistani/testler.py   # LLM'siz testler, 2 sn
+python proje/filo_asistani/cli.py       # Filo Pilot ile sohbet
+</script>
+    </div>
+  </div>
+  <div data-quiz="giris" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 01 LLM -->
+<section class="view" data-view="llm" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 01 · Temeller</span>
+    <h1>LLM bir "sonraki token" tahmin makinesidir</h1>
+    <p class="lede">Bir sohbet modeli, eline verilen metnin devamında hangi parçanın geleceğine dair bir olasılık dağılımı üretir. Bir parça seçilir, metne eklenir ve işlem tekrarlanır. Sohbet, araç kullanma ve "düşünme" de bu basit döngünün üstüne kurulur.</p>
+    <span class="file-ref">▶ dersler/00_llm_nedir.py · dersler/01_chat_model.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Tokenizer</h3><span class="tag">eğitim amaçlı yaklaşık bir BPE</span></div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:14px">
+      <textarea id="tok-in" rows="3" aria-label="Tokenlara ayrılacak metin">Elektrikli kamyonlarımızın bataryalarını gece depoda şarj ediyoruz. The truck charges at 400 kW.</textarea>
+      <div id="tok-out" style="display:flex;flex-wrap:wrap;gap:4px;font-family:var(--font-mono);font-size:.85rem"></div>
+      <div class="controls" id="tok-stats"></div>
+      <div class="callout">Türkçe sondan eklemeli bir dil. "kamyonlarımızın" tek kelime ama modelin sözlüğünde genelde <b>kamyon + lar + ımız + ın</b> gibi parçalara bölünür. Bu yüzden aynı anlam Türkçede İngilizceye göre <b>1,5–2 kat daha fazla token</b> tutar. Maliyet ve context window hesabını token üzerinden yaparsın.</div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · Sonraki token ve temperature</h3><span class="tag">softmax(logit / T)</span></div>
+    <div class="bench-body split">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div id="nt-text" style="font-family:var(--font-mono);font-size:1rem;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);min-height:58px"></div>
+        <div class="controls">
+          <label for="nt-temp">temperature <input id="nt-temp" type="range" min="0" max="2" step="0.05" value="0.7"> <b id="nt-temp-v" class="num">0.70</b></label>
+          <label for="nt-topp">top-p <input id="nt-topp" type="range" min="0.1" max="1" step="0.05" value="1"> <b id="nt-topp-v" class="num">1.00</b></label>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="nt-step" type="button">Bir token üret</button>
+          <button class="btn" id="nt-auto" type="button">Cümleyi bitir</button>
+          <button class="btn ghost" id="nt-reset" type="button">Baştan</button>
+        </div>
+        <p id="nt-note" style="font-size:.9rem;color:var(--ink-2)"></p>
+      </div>
+      <div style="min-width:0"><svg id="nt-bars" class="dg" viewBox="0 0 420 260" style="width:100%;height:auto" role="img" aria-label="Aday token olasılıkları"></svg></div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 3 · Context window bütçesi</h3><span class="tag">her istekte tüm geçmiş yeniden gönderilir</span></div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:14px">
+      <div class="controls">
+        <label for="cw-model">Model penceresi
+          <select id="cw-model"><option value="8192">8K (küçük yerel model)</option><option value="32768" selected>32K (qwen3:8b varsayılan)</option><option value="128000">128K</option><option value="1000000">1M (büyük bulut modeli)</option></select>
+        </label>
+        <label for="cw-tools">Araç sayısı <input id="cw-tools" type="range" min="0" max="40" value="6"> <b id="cw-tools-v" class="num">6</b></label>
+        <label for="cw-docs">RAG parçası <input id="cw-docs" type="range" min="0" max="20" value="4"> <b id="cw-docs-v" class="num">4</b></label>
+        <button class="btn primary" id="cw-turn" type="button">+ 1 sohbet turu</button>
+        <button class="btn" id="cw-sum" type="button">Özetle (Summarization)</button>
+        <button class="btn ghost" id="cw-reset" type="button">Sıfırla</button>
+      </div>
+      <svg id="cw-svg" class="dg" viewBox="0 0 900 120" style="width:100%;height:auto" role="img" aria-label="Context window doluluk çubuğu"></svg>
+      <p id="cw-note" style="font-size:.92rem;color:var(--ink-2)"></p>
+    </div>
+  </div>
+
+  <div class="cols-3">
+    <div class="card"><span class="k">chat template</span><h4>Roller aslında token</h4><p>system / user / assistant ayrımı, model için özel ayraç token'larıyla işaretlenmiş tek bir uzun metindir. <code>&lt;|im_start|&gt;user</code> gibi.</p></div>
+    <div class="card"><span class="k">hafızasızlık</span><h4>Model hiçbir şey hatırlamaz</h4><p>Her istek bağımsızdır. "Hafıza" dediğimiz şey önceki mesajları tekrar göndermektir. LangGraph checkpointer bu listeyi senin yerine saklar.</p></div>
+    <div class="card"><span class="k">halüsinasyon</span><h4>En olası, doğru demek değil</h4><p>Model bilmediği bir şeyde de akıcı bir devam üretir. Çare: araçlar (gerçek veri), RAG (kaynak) ve değerlendirme (ölçüm).</p></div>
+  </div>
+
+<script type="text/x-code" data-file="dersler/00_llm_nedir.py · framework yokken bir LLM çağrısı">
+govde = {
+    "model": "qwen3:8b",
+    "messages": [{"role": "system", "content": "Kısa cevap ver."},
+                 {"role": "user", "content": "Menzili en çok ne etkiler?"}],
+    "options": {"temperature": 0.0},
+}
+r = post("http://localhost:11434/api/chat", govde)
+print(r["message"]["content"], r["prompt_eval_count"], r["eval_count"])  # cevap, girdi/çıktı token
+</script>
+  <div data-quiz="llm" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 02 TOOLS -->
+<section class="view" data-view="tools" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 02 · Temeller</span>
+    <h1>Tool calling: model fonksiyonu çalıştırmaz, ister</h1>
+    <p class="lede">Bir agent'ı mümkün kılan tek mekanizma bu. Modele araçların <b>şemasını</b> verirsin. Model ya metin yazar ya da "şu aracı şu argümanlarla çağır" diye yapılandırılmış bir istek döner. Fonksiyonu sen çalıştırırsın, sonucu geri verirsin ve model devam eder.</p>
+    <span class="file-ref">▶ dersler/03_structured_output.py · dersler/04_tools.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Bir tool çağrısının yolculuğu</h3>
+      <div class="controls"><button class="btn sm" id="sq-prev" type="button">← Geri</button><button class="btn sm primary" id="sq-next" type="button">İleri →</button><button class="btn sm" id="sq-play" type="button">▶ Oynat</button></div>
+    </div>
+    <div class="bench-body split">
+      <div style="min-width:0;overflow-x:auto"><svg id="sq-svg" class="dg" viewBox="0 0 520 440" style="width:100%;min-width:420px;height:auto" role="img" aria-label="Kullanıcı, uygulama, LLM ve araç arasındaki mesaj sekansı"></svg></div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div><span class="chip on" id="sq-step">adım 1 / 6</span></div>
+        <h3 id="sq-title"></h3>
+        <p id="sq-desc" style="color:var(--ink-2);font-size:.93rem"></p>
+        <div class="code"><pre id="sq-json" style="max-height:260px"></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · Tool şeması atölyesi</h3><span class="tag">@tool → JSON Schema</span></div>
+    <div class="bench-body split">
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <label for="ts-name" style="font-size:.85rem;color:var(--ink-2)">Fonksiyon adı</label>
+        <input id="ts-name" type="text" value="en_yakin_istasyon">
+        <label for="ts-desc" style="font-size:.85rem;color:var(--ink-2)">Docstring (modelin okuduğu tek kullanım kılavuzu)</label>
+        <textarea id="ts-desc" rows="3">Bir araca en yakın şarj istasyonlarını mesafeye göre sıralı listeler. Boş soket sayısını da verir.</textarea>
+        <div id="ts-params" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="controls"><button class="btn sm" id="ts-add" type="button">+ parametre</button>
+          <button class="btn sm ghost" id="ts-bad" type="button">Kötü örneği göster</button><button class="btn sm ghost" id="ts-good" type="button">İyi örneğe dön</button></div>
+        <div id="ts-lint" class="callout" style="font-size:.9rem"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <div class="code"><div class="fname">Python · senin yazdığın</div><pre id="ts-py"></pre></div>
+        <div class="code"><div class="fname">JSON · modele giden</div><pre id="ts-json" style="max-height:300px"></pre></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols-3">
+    <div class="card"><span class="k">structured output</span><h4>Aynı mekanizmanın ikizi</h4><p><code>with_structured_output(Sema)</code> şemayı bir tool gibi tanıtır ve modeli onu çağırmaya zorlar, ya da sağlayıcının JSON-schema modunu kullanır. Router'lar ve bilgi çıkarma bununla yapılır.</p></div>
+    <div class="card"><span class="k">paralel çağrı</span><h4>Tek mesajda birden çok tool_call</h4><p>Model aynı anda 3 aracın sonucuna ihtiyaç duyuyorsa üçünü birden isteyebilir. Her sonuç kendi <code>tool_call_id</code>'siyle eşleşmek zorundadır.</p></div>
+    <div class="card"><span class="k">tool_choice</span><h4>Zorlamak da mümkün</h4><p><code>bind_tools(araclar, tool_choice="any")</code> modelin mutlaka bir araç çağırmasını sağlar. Belirli bir aracı da isimle zorlayabilirsin.</p></div>
+  </div>
+
+<script type="text/x-code" data-file="dersler/04_tools.py · döngünün tek turu, elle">
+@tool
+def arac_durumu(plaka: str) -> str:
+    """Bir elektrikli kamyonun anlık durumunu getirir: batarya, şarj yüzdesi, konum."""
+    return json.dumps(ARACLAR[plaka])
+
+llm_araclarla = llm.bind_tools([arac_durumu, menzil_hesapla])
+ai = llm_araclarla.invoke([HumanMessage("34ABC01 kaç km gider?")])
+ai.tool_calls     # [{'name': 'arac_durumu', 'args': {'plaka': '34ABC01'}, 'id': '...'}]
+
+sonuc = arac_durumu.invoke(ai.tool_calls[0]["args"])            # SEN çalıştırırsın
+mesajlar += [ai, ToolMessage(sonuc, tool_call_id=ai.tool_calls[0]["id"])]
+llm_araclarla.invoke(mesajlar)                                  # model devam eder
+</script>
+  <div data-quiz="tools" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 03 AGENT -->
+<section class="view" data-view="agent" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 03 · Temeller</span>
+    <h1>Agent = tool calling + bir while döngüsü</h1>
+    <p class="lede">Modül 02'deki turu "model artık araç istemeyene kadar" tekrarlarsan bir agent elde edersin. Buna <b>ReAct</b> (Reason + Act) denir: düşün, harekete geç, sonucu gözlemle, yeniden düşün. Hangi aracı hangi sırayla çağıracağını sen kodlamazsın. Planı model her adımda yeniden çıkarır.</p>
+    <span class="file-ref">▶ dersler/05_agent_dongusu_sifirdan.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah · ReAct simülatörü</h3>
+      <div class="controls">
+        <label for="ag-scn">Senaryo <select id="ag-scn">
+          <option value="menzil">Şarj Ankara'ya yeter mi?</option>
+          <option value="paralel">Paralel tool çağrısı</option>
+          <option value="hata">Araç hatası ve düzeltme</option>
+          <option value="dongu">Sonsuz döngü riski</option>
+        </select></label>
+        <label for="ag-max">max_adim <input id="ag-max" type="range" min="2" max="10" value="6"> <b id="ag-max-v" class="num">6</b></label>
+      </div>
+    </div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:16px">
+      <div class="split">
+        <div style="min-width:0">
+          <svg id="ag-loop" class="dg" viewBox="0 0 460 330" style="width:100%;height:auto" role="img" aria-label="Agent döngüsü diyagramı"></svg>
+          <div class="controls" style="margin-top:8px">
+            <button class="btn primary" id="ag-step" type="button">Sonraki adım</button>
+            <button class="btn" id="ag-play" type="button">▶ Oynat</button>
+            <button class="btn ghost" id="ag-reset" type="button">Baştan</button>
+          </div>
+          <div class="controls" style="margin-top:10px" id="ag-stats"></div>
+        </div>
+        <div style="min-width:0;display:flex;flex-direction:column;gap:8px">
+          <span class="k" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">MESAJ GEÇMİŞİ (her LLM çağrısında tamamı gönderilir)</span>
+          <div id="ag-msgs" class="msgs" style="max-height:380px;overflow-y:auto;padding-right:4px"></div>
+        </div>
+      </div>
+      <div class="code"><div class="fname">dersler/05_agent_dongusu_sifirdan.py · aktif satırlar vurgulanıyor</div><pre id="ag-code"></pre></div>
+      <p id="ag-note" class="callout" style="font-size:.93rem"></p>
+    </div>
+  </div>
+
+  <div class="read">
+    <h2>Framework'ler bu döngüye ne ekler?</h2>
+    <p>Yukarıdaki 30 satır çalışan bir agent. Üretimde ise şu sorular çıkar ve her biri bir framework özelliğine karşılık gelir:</p>
+  </div>
+  <div class="scroll-x bench"><table class="t">
+    <thead><tr><th>Soru</th><th>LangGraph / LangChain cevabı</th><th>Modül</th></tr></thead>
+    <tbody>
+      <tr><td>Sunucu yeniden başlarsa konuşma kaybolur mu?</td><td>Checkpointer her adımda state'i kaydeder (Postgres, SQLite…)</td><td>06</td></tr>
+      <tr><td>Para harcayan bir aracı insan onaylasın</td><td><code>interrupt()</code> ve <code>HumanInTheLoopMiddleware</code></td><td>06</td></tr>
+      <tr><td>Kullanıcı cevabı yazılırken görsün</td><td><code>stream_mode="messages" | "updates" | "custom"</code></td><td>05</td></tr>
+      <tr><td>Geçmiş context'e sığmıyor</td><td><code>SummarizationMiddleware</code>, <code>trim_messages</code></td><td>04</td></tr>
+      <tr><td>40 araç tek agent'ı şaşırtıyor</td><td>Supervisor, handoff, subgraph</td><td>08</td></tr>
+      <tr><td>Neden yanlış aracı seçti?</td><td>LangSmith trace ağacı</td><td>09</td></tr>
+      <tr><td>Prompt değişikliği iyileştirdi mi?</td><td>LangSmith dataset ve evaluator</td><td>09</td></tr>
+      <tr><td>Sonsuz döngü ve maliyet patlaması</td><td><code>recursion_limit</code>, <code>ModelCallLimitMiddleware</code></td><td>04</td></tr>
+    </tbody></table></div>
+  <div data-quiz="agent" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 04 LANGCHAIN -->
+<section class="view" data-view="langchain" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 04 · LangChain ekosistemi</span>
+    <h1>LangChain: her şey bir Runnable</h1>
+    <p class="lede">LangChain'in asıl değeri tek bir arayüz. Prompt, model, parser, retriever, araç, hatta bütün bir LangGraph grafiği aynı metotlara sahip: <code>invoke</code>, <code>stream</code>, <code>batch</code>. Bunları <code>|</code> ile birleştirdiğinde ortaya yine bir Runnable çıkar.</p>
+    <span class="file-ref">▶ dersler/02_prompt_ve_lcel.py · dersler/10_create_agent_middleware.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Paket haritası</h3><span class="tag">pip install … neden bu kadar çok paket?</span></div>
+    <div class="bench-body">
+      <svg id="pkg-svg" class="dg" viewBox="0 0 900 300" style="width:100%;height:auto" role="img" aria-label="LangChain paket katmanları"></svg>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · LCEL zincir kurucusu</h3>
+      <div class="controls">
+        <button class="btn sm" data-preset="ceviri" type="button">Hazır: çeviri</button>
+        <button class="btn sm" data-preset="yapisal" type="button">Hazır: yapısal çıktı</button>
+        <button class="btn sm" data-preset="rag" type="button">Hazır: RAG</button>
+        <button class="btn sm" data-preset="hatali" type="button">Hazır: hatalı zincir</button>
+      </div>
+    </div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:14px">
+      <div><span class="k" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">BLOK EKLE →</span>
+        <div class="controls" id="lc-palette" style="margin-top:6px"></div></div>
+      <div style="overflow-x:auto"><svg id="lc-chain" class="dg" viewBox="0 0 960 170" style="width:100%;min-width:640px;height:auto" role="img" aria-label="Kurulan zincir"></svg></div>
+      <div class="controls"><button class="btn primary" id="lc-run" type="button">▶ invoke() ile çalıştır</button><button class="btn ghost" id="lc-clear" type="button">Temizle</button><span id="lc-status" class="chip"></span></div>
+      <div class="split"><div class="code"><div class="fname">üretilen kod</div><pre id="lc-code"></pre></div><div class="code"><div class="fname">her adımın çıktısı</div><pre id="lc-trace" style="max-height:280px"></pre></div></div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · create_agent ve middleware kancaları</h3><button class="btn sm primary" id="mw-run" type="button">▶ Bir çalıştırmayı izle</button></div>
+    <div class="bench-body split">
+      <div style="min-width:0"><svg id="mw-svg" class="dg" viewBox="0 0 470 400" style="width:100%;height:auto" role="img" aria-label="Middleware kancalarının agent döngüsündeki yeri"></svg></div>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+        <span class="chip on" id="mw-name">bir kancaya tıkla</span>
+        <p id="mw-desc" style="color:var(--ink-2);font-size:.93rem">Middleware, ajan döngüsünün belli noktalarına kod takmanı sağlar. Prompt'u değiştirebilir, model çağrısını sarabilir, araç sonucunu düzeltebilir ya da döngüyü erken bitirebilirsin.</p>
+        <div id="mw-builtin" class="controls"></div>
+        <div id="mw-code"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench scroll-x">
+    <table class="t"><thead><tr><th>Runnable metodu</th><th>Ne işe yarar</th><th>Örnek</th></tr></thead><tbody>
+      <tr><td>invoke / ainvoke</td><td>Tek girdi, tek çıktı</td><td><code>zincir.invoke({"soru": "…"})</code></td></tr>
+      <tr><td>stream / astream</td><td>Çıktı parça parça</td><td><code>for p in llm.stream("…"): print(p.content)</code></td></tr>
+      <tr><td>batch</td><td>Çok girdiyi paralel işle</td><td><code>zincir.batch(liste, config={"max_concurrency": 5})</code></td></tr>
+      <tr><td>astream_events</td><td>İçerideki her olayı (token, araç, düğüm) akıt</td><td>UI'da "araç çalışıyor…" göstermek için</td></tr>
+      <tr><td>with_retry</td><td>Hata olursa tekrar dene</td><td><code>llm.with_retry(stop_after_attempt=3)</code></td></tr>
+      <tr><td>with_fallbacks</td><td>Model çökerse yedeğe geç</td><td><code>bulut_llm.with_fallbacks([yerel_llm])</code></td></tr>
+      <tr><td>with_structured_output</td><td>Pydantic nesnesi döndür</td><td><code>llm.with_structured_output(Siparis)</code></td></tr>
+      <tr><td>bind_tools</td><td>Modele araçları tanıt</td><td><code>llm.bind_tools([arac1, arac2])</code></td></tr>
+    </tbody></table>
+  </div>
+
+<script type="text/x-code" data-file="dersler/10_create_agent_middleware.py">
+from langchain.agents import create_agent
+from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelCallLimitMiddleware, wrap_tool_call
+
+@wrap_tool_call
+def arac_loglayici(request, handler):
+    print("🔧", request.tool_call["name"], request.tool_call["args"])
+    return handler(request)                       # asıl aracı çalıştır
+
+agent = create_agent(
+    model=llm_al(),                               # "ollama:qwen3:8b" stringi de olur
+    tools=[stok_sorgula, satin_alma_talebi],
+    system_prompt="Stok 10'un altındaysa 20 adet sipariş ver.",
+    middleware=[
+        arac_loglayici,
+        ModelCallLimitMiddleware(run_limit=6),
+        HumanInTheLoopMiddleware(interrupt_on={"satin_alma_talebi": True}),
+    ],
+    checkpointer=InMemorySaver(),
+)   # dönen nesne bir LangGraph CompiledStateGraph
+</script>
+  <div data-quiz="langchain" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 05 LANGGRAPH -->
+<section class="view" data-view="langgraph" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 05 · LangChain ekosistemi</span>
+    <h1>LangGraph: agent'ı bir durum makinesi olarak kur</h1>
+    <p class="lede">LCEL'de veri tek yönde akar. Agent'lar ise döngü kurar, dallanır, durur ve kaldığı yerden devam eder. LangGraph bunu üç kavramla modeller: ortak bir <b>State</b>, onu güncelleyen <b>Node</b>'lar ve sıradaki düğümü seçen <b>Edge</b>'ler.</p>
+    <span class="file-ref">▶ dersler/06_langgraph_temelleri.py · dersler/07_langgraph_react.py</span>
+  </div>
+
+  <div class="cols-3">
+    <div class="card"><span class="k">state</span><h4>Paylaşılan veri</h4><p>Bir <code>TypedDict</code>. Her düğüm tamamını okur ama sadece <b>değiştirdiği alanları</b> döndürür. <code>MessagesState</code> hazır bir örnek.</p></div>
+    <div class="card"><span class="k">node</span><h4>Bir Python fonksiyonu</h4><p><code>f(state) → {güncelleme}</code>. LLM çağırabilir, araç çalıştırabilir, API'ye gidebilir ya da sadece hesap yapabilir.</p></div>
+    <div class="card"><span class="k">edge</span><h4>Sabit ya da koşullu</h4><p><code>add_edge(a, b)</code> her zaman b'ye gider. <code>add_conditional_edges(a, fn)</code>'de fn state'e bakıp sıradaki düğümün adını döndürür. Döngüler buradan doğar.</p></div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Grafik çalıştırıcı</h3>
+      <div class="controls">
+        <label for="lg-preset">Grafik <select id="lg-preset">
+          <option value="react">ReAct agent (Ders 07)</option>
+          <option value="siparis">Sipariş akışı, döngülü (Ders 06)</option>
+          <option value="reflection">Reflection: yaz, eleştir, düzelt</option>
+          <option value="mapreduce">Map-reduce: Send ile paralel</option>
+        </select></label>
+        <label for="lg-mode">stream_mode <select id="lg-mode"><option value="updates">updates</option><option value="values">values</option></select></label>
+      </div>
+    </div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:14px">
+      <div class="split">
+        <div style="min-width:0"><svg id="lg-svg" class="dg" viewBox="0 0 460 420" style="width:100%;height:auto" role="img" aria-label="Seçili LangGraph grafiği"></svg>
+          <div class="controls"><button class="btn primary" id="lg-step" type="button">Süper-adım ilerlet</button><button class="btn" id="lg-play" type="button">▶ Oynat</button><button class="btn ghost" id="lg-reset" type="button">Baştan</button></div>
+        </div>
+        <div style="min-width:0;display:flex;flex-direction:column;gap:10px">
+          <span class="k" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">STATE</span>
+          <div class="code"><pre id="lg-state" style="max-height:200px"></pre></div>
+          <span class="k" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">graph.stream(…) ÇIKTISI</span>
+          <div class="code"><pre id="lg-log" style="max-height:170px"></pre></div>
+        </div>
+      </div>
+      <p id="lg-note" class="callout" style="font-size:.93rem"></p>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · Reducer: güncelleme nasıl birleşir?</h3><span class="tag">Annotated[tip, reducer]</span></div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:12px">
+      <p style="color:var(--ink-2);font-size:.93rem">Bir düğüm <code>{"alan": yeni}</code> döndürdüğünde LangGraph eski değerle ne yapacağını reducer'a sorar. Aşağıdaki üç alana aynı güncellemeleri uygula ve farkı gör.</p>
+      <div class="controls">
+        <button class="btn sm" data-red="a" type="button">düğüm A döndürür: ["şarj kontrol"]</button>
+        <button class="btn sm" data-red="b" type="button">düğüm B döndürür: ["rota hesap"]</button>
+        <button class="btn sm" data-red="fix" type="button">aynı id ile mesaj düzelt</button>
+        <button class="btn sm ghost" data-red="reset" type="button">sıfırla</button>
+      </div>
+      <div class="cols-3" id="red-cols"></div>
+    </div>
+  </div>
+
+<script type="text/x-code" data-file="dersler/07_langgraph_react.py · ReAct grafiğini elle kurmak">
+from langgraph.graph import StateGraph, MessagesState, START
+from langgraph.prebuilt import ToolNode, tools_condition
+
+def agent(state: MessagesState):
+    return {"messages": [llm.bind_tools(araclar).invoke(state["messages"])]}
+
+g = StateGraph(MessagesState)
+g.add_node("agent", agent)
+g.add_node("tools", ToolNode(araclar))           # tool_calls'ları çalıştırır
+g.add_edge(START, "agent")
+g.add_conditional_edges("agent", tools_condition) # tool_calls varsa → tools, yoksa → END
+g.add_edge("tools", "agent")                      # döngü
+app = g.compile()
+
+for olay in app.stream({"messages": [("human", "…")]}, stream_mode="updates"):
+    print(olay)                                   # {'agent': {...}} → {'tools': {...}} → ...
+</script>
+  <div data-quiz="langgraph" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 06 HAFIZA & HITL -->
+<section class="view" data-view="hafiza" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 06 · LangChain ekosistemi</span>
+    <h1>Hafıza, zamanda yolculuk ve insan onayı</h1>
+    <p class="lede"><code>compile(checkpointer=…)</code> dediğin anda grafik her süper-adımdan sonra state'in tam bir fotoğrafını kaydeder. Bu tek özellik üç kapı açar: konuşmayı hatırlamak, geçmişteki bir ana dönüp dallanmak ve bir insanın onayını beklemek için durmak.</p>
+    <span class="file-ref">▶ dersler/08_hafiza_checkpoint.py · dersler/09_human_in_the_loop.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Checkpoint zaman çizelgesi</h3>
+      <div class="controls">
+        <label for="cp-thread">thread_id <select id="cp-thread"><option value="mert">"mert"</option><option value="ayse">"ayse"</option></select></label>
+        <button class="btn sm primary" id="cp-send" type="button">Mesaj gönder</button>
+      </div>
+    </div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:14px">
+      <div style="overflow-x:auto"><svg id="cp-svg" class="dg" viewBox="0 0 900 150" style="width:100%;min-width:600px;height:auto" role="img" aria-label="Checkpoint zaman çizelgesi"></svg></div>
+      <div class="split">
+        <div style="min-width:0;display:flex;flex-direction:column;gap:8px">
+          <span class="k" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)" id="cp-label">SEÇİLİ CHECKPOINT</span>
+          <div id="cp-msgs" class="msgs"></div>
+          <div class="controls"><button class="btn sm" id="cp-fork" type="button">⑂ Bu checkpoint'ten dallan</button></div>
+        </div>
+        <div style="min-width:0"><div id="cp-code"></div><p id="cp-note" class="callout" style="font-size:.9rem;margin-top:10px"></p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · interrupt() ile insan onayı</h3><button class="btn sm primary" id="hitl-run" type="button">▶ Çalıştır: "SP-1002'ye araç ata"</button></div>
+    <div class="bench-body split">
+      <div style="min-width:0"><svg id="hitl-svg" class="dg" viewBox="0 0 460 360" style="width:100%;height:auto" role="img" aria-label="İnsan onayı düğümlü grafik"></svg></div>
+      <div style="min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div id="hitl-card" class="card" style="border-color:var(--amber)"><span class="k">bekleyen istek</span><p>Grafik çalışmıyor. Çalıştır'a bas.</p></div>
+        <div id="hitl-code"></div>
+        <div id="hitl-log" class="msgs"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cols-2">
+    <div class="card"><span class="k">kısa süreli hafıza</span><h4>Checkpointer · thread bazlı</h4><p>Bir konuşmanın mesajları ve ara state'i. <code>InMemorySaver</code> (geliştirme), <code>SqliteSaver</code>, <code>PostgresSaver</code> (üretim). Anahtar: <code>config["configurable"]["thread_id"]</code>.</p></div>
+    <div class="card"><span class="k">uzun süreli hafıza</span><h4>Store · thread'ler arası</h4><p>Kullanıcı tercihleri ve öğrenilmiş bilgiler. <code>store.put(("tercihler", kullanici_id), anahtar, değer)</code>. Filo Pilot projesinde dispeçer "MCS önermeyin" dediğinde bu kural sonraki tüm konuşmalarda geçerli oluyor.</p></div>
+  </div>
+  <div data-quiz="hafiza" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 07 RAG -->
+<section class="view" data-view="rag" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 07 · LangChain ekosistemi</span>
+    <h1>RAG: agent'a kendi dokümanlarını okut</h1>
+    <p class="lede">Model şirketinin şarj politikasını bilmez. RAG'de dokümanları parçalara bölersin, her parçayı anlamını temsil eden bir vektöre (embedding) çevirirsin. Soru geldiğinde ona en yakın parçaları bulup prompt'a koyarsın. Anlamca yakın metinler uzayda da birbirine yakın düşer.</p>
+    <span class="file-ref">▶ dersler/11_rag.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Embedding uzayı (3B)</h3><span class="tag">gerçek embedding'ler 768–4096 boyutlu. Burada 3 boyuta indirgenmiş temsili bir uzay var</span></div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="controls">
+        <label for="rag-q" style="flex:1 1 260px">Sorgu <input id="rag-q" type="text" value="Gündüz hızlı şarja ne zaman girebilirim?" style="flex:1;width:100%"></label>
+        <label for="rag-k">top-k <input id="rag-k" type="range" min="1" max="6" value="3"> <b id="rag-k-v" class="num">3</b></label>
+        <button class="btn primary" id="rag-go" type="button">Ara</button>
+      </div>
+      <div class="controls" id="rag-presets"></div>
+      <div class="split">
+        <div style="position:relative;min-width:0"><canvas id="rag-canvas" style="display:block;width:100%;height:420px;border-radius:10px;background:var(--paper);cursor:grab" aria-label="3 boyutlu embedding uzayı"></canvas>
+          <div id="rag-legend" class="controls" style="position:absolute;left:10px;top:10px;gap:6px"></div></div>
+        <div style="min-width:0;display:flex;flex-direction:column;gap:8px">
+          <span class="k" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">EN YAKIN PARÇALAR · hibrit skor: %85 kosinüs + %15 kelime örtüşmesi</span>
+          <div id="rag-res" class="msgs"></div>
+          <div id="rag-prompt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · Chunking</h3><span class="tag">parça boyutu ve örtüşme</span></div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="controls">
+        <label for="ch-size">chunk_size <input id="ch-size" type="range" min="60" max="400" step="10" value="160"> <b id="ch-size-v" class="num">160</b> karakter</label>
+        <label for="ch-ov">chunk_overlap <input id="ch-ov" type="range" min="0" max="80" step="5" value="30"> <b id="ch-ov-v" class="num">30</b></label>
+        <span class="chip" id="ch-count"></span>
+      </div>
+      <div id="ch-out" style="font-size:.92rem;line-height:1.9"></div>
+      <p class="callout" style="font-size:.9rem">Çok küçük parça cümleyi bölüp bağlamı kaybettirir. Çok büyük parça ise alakasız bilgiyle prompt'u doldurur ve arama isabetini düşürür. Örtüşme, sınırda kalan bilginin iki parçada da bulunmasını sağlar. Başlangıç için 500–1000 token ve %10–20 örtüşme iyi bir noktadır.</p>
+    </div>
+  </div>
+
+  <div class="cols-2">
+    <div class="card"><span class="k">klasik RAG</span><h4>Her soruda: ara → üret</h4><p>Basit bir LCEL zinciri: <code>{"baglam": retriever | bicimle, "soru": …} | prompt | llm</code>. Öngörülebilir ve ucuz. Ama "merhaba" için bile arama yapar, tek seferde yanlış parçayı bulursa düzeltemez.</p></div>
+    <div class="card"><span class="k">agentic RAG</span><h4>Arama bir araçtır</h4><p>Agent'a <code>prosedur_ara</code> aracı verilir. Gerekip gerekmediğine, ne arayacağına, sonuç yetersizse farklı kelimelerle tekrar aramaya kendisi karar verir. Ders 11'in son bölümü: önce prosedürden 4 kWh/saat bilgisini buluyor, sonra hesap aracını çağırıyor.</p></div>
+  </div>
+  <div data-quiz="rag" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 08 MULTI -->
+<section class="view" data-view="multi" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 08 · LangChain ekosistemi</span>
+    <h1>Multi-agent: bir agent yetmediğinde</h1>
+    <p class="lede">Tek agent'a 40 araç ve 5 sayfa talimat verirsen yanlış araç seçmeye ve talimatları unutmaya başlar. Çözüm, işi dar odaklı uzmanlara bölmek. Asıl soru, uzmanların birbirleriyle nasıl konuşacağı.</p>
+    <span class="file-ref">▶ dersler/12_multi_agent.py</span>
+  </div>
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah · Desen gezgini</h3>
+      <div class="controls" id="ma-tabs"></div>
+    </div>
+    <div class="bench-body split">
+      <div style="min-width:0"><svg id="ma-svg" class="dg" viewBox="0 0 460 380" style="width:100%;height:auto" role="img" aria-label="Seçili multi-agent deseni"></svg>
+        <div class="controls"><button class="btn primary" id="ma-play" type="button">▶ Görevi oynat</button><span class="chip" id="ma-step"></span></div></div>
+      <div style="min-width:0;display:flex;flex-direction:column;gap:10px">
+        <h3 id="ma-title"></h3>
+        <p id="ma-desc" style="color:var(--ink-2);font-size:.93rem"></p>
+        <div class="cols-2" style="gap:8px"><div class="card" style="padding:10px"><span class="k">artı</span><p id="ma-pro" style="font-size:.86rem"></p></div><div class="card" style="padding:10px"><span class="k">eksi</span><p id="ma-con" style="font-size:.86rem"></p></div></div>
+        <div id="ma-log" class="msgs" style="max-height:200px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout amber"><b>Önce tek agent'ı dene.</b> Multi-agent her LLM çağrısını katlar, hata ayıklamayı zorlaştırır. Tek agent gerçekten bocaladığında (çok fazla araç, birbirinden çok farklı alt görevler, context taşması) böl. Böldüğünde uzmanların iç konuşmalarını ana state'e taşıma. Sadece sonuçlarını taşı.</div>
+<script type="text/x-code" data-file="dersler/12_multi_agent.py · supervisor'ın kalbi">
+class Karar(BaseModel):
+    siradaki: Literal["rota_uzmani", "sarj_uzmani", "rapor_yazar", "BITTI"]
+
+def supervisor(state) -> Command[Literal["rota_uzmani", "sarj_uzmani", "rapor_yazar", "__end__"]]:
+    karar = llm.with_structured_output(Karar).invoke([SISTEM, *state["messages"]])
+    return Command(goto="__end__" if karar.siradaki == "BITTI" else karar.siradaki)
+
+def rota_uzmani(state) -> Command[Literal["supervisor"]]:
+    sonuc = rota_agent.invoke({"messages": state["messages"]})        # alt agent (create_agent)
+    rapor = HumanMessage(sonuc["messages"][-1].content, name="rota_uzmani")
+    return Command(goto="supervisor", update={"messages": [rapor]})   # sadece rapor geri döner
+</script>
+  <div data-quiz="multi" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 09 LANGSMITH -->
+<section class="view" data-view="langsmith" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 09 · LangChain ekosistemi</span>
+    <h1>LangSmith: agent'ın içini gör, değişikliği ölç</h1>
+    <p class="lede">Agent'lar deterministik değil. "Neden yanlış aracı çağırdı?", "Hangi adım 8 saniye sürdü?", "Prompt'u değiştirdim, iyileşti mi?" gibi sorular print ile cevaplanmaz. LangSmith her çalıştırmayı iç içe bir <b>trace</b> olarak kaydeder. Veri kümeleri ve değerlendiricilerle de değişikliklerin etkisini ölçer.</p>
+    <span class="file-ref">▶ dersler/13_langsmith.py</span>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Trace görüntüleyici</h3><span class="tag">Filo Pilot · "SP-1002 için uygun aracı ata"</span></div>
+    <div class="bench-body split">
+      <div style="min-width:0;display:flex;flex-direction:column;gap:6px" id="ls-tree"></div>
+      <div style="min-width:0;display:flex;flex-direction:column;gap:10px">
+        <div class="controls" id="ls-meta"></div>
+        <div id="ls-io"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · Deney karşılaştırma</h3><span class="tag">dataset: filo-sorulari (8 örnek)</span></div>
+    <div class="bench-body" style="display:flex;flex-direction:column;gap:12px">
+      <div class="controls" id="ev-toggles"></div>
+      <div class="scroll-x"><table class="t" id="ev-table"></table></div>
+      <svg id="ev-chart" class="dg" viewBox="0 0 900 200" style="width:100%;height:auto" role="img" aria-label="Deneylerin değerlendirici skorları"></svg>
+      <p class="callout" id="ev-note" style="font-size:.92rem"></p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="read">
+      <h2>Kurulum üç satır</h2>
+      <p>LangChain ve LangGraph kodunda hiçbir değişiklik gerekmez. Ortam değişkenleri tanımlanınca her çağrı otomatik izlenir. LangChain dışı kendi fonksiyonlarını da <code>@traceable</code> ile ağaca ekleyebilirsin.</p>
+      <ul>
+        <li><b>Trace / Run:</b> bir çalıştırma ağacı ve içindeki her adım</li>
+        <li><b>Dataset:</b> girdi ve beklenen çıktı çiftleri</li>
+        <li><b>Evaluator:</b> çıktıyı puanlayan fonksiyon. Kural tabanlı, trajectory (doğru aracı çağırdı mı) ya da LLM-as-judge olabilir</li>
+        <li><b>Experiment:</b> bir agent sürümünün dataset üzerindeki sonuçları</li>
+        <li><b>Online eval ve monitoring:</b> üretim trafiğinde otomatik puanlama, maliyet ve gecikme panoları</li>
+        <li><b>Prompt Hub ve Playground:</b> prompt'ları sürümleyip arayüzden denemek</li>
+        <li><b>LangGraph Studio:</b> <code>langgraph dev</code> ile grafiğini görsel olarak çalıştırıp adım adım hata ayıklamak</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<script type="text/x-code" data-lang="env" data-file=".env · repo kökü">
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=lsv2_pt_...        # smith.langchain.com → Settings → API Keys
+LANGSMITH_PROJECT=llm-to-agent
+</script>
+<script type="text/x-code" data-file="değerlendirme">
+from langsmith import Client
+client = Client()
+
+def dogru_arac_mi(outputs, reference_outputs) -> bool:
+    return reference_outputs["beklenen_arac"] in outputs["araclar"]
+
+client.evaluate(
+    lambda girdi: hedef_fonksiyon(girdi["soru"]),
+    data="filo-sorulari",
+    evaluators=[dogru_arac_mi, dogru_sayi_mi],
+    experiment_prefix="qwen3-8b-prompt-v2",
+)
+</script>
+    </div>
+  </div>
+  <div data-quiz="langsmith" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 10 FRAMEWORKLER -->
+<section class="view" data-view="frameworkler" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 10 · Pusula</span>
+    <h1>Hangi framework, ne zaman?</h1>
+    <p class="lede">Hepsinin kalbinde Modül 03'teki aynı döngü var. Farkları, döngünün etrafına ne koydukları ve senden ne kadar kontrol aldıkları. Aşağıdaki puanlar bu atölyenin öznel değerlendirmesi. API'ler hızla değişiyor, karar vermeden önce resmi dokümana bak.</p>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 1 · Karar sihirbazı</h3><span class="tag">4 soru</span></div>
+    <div class="bench-body split">
+      <div id="wz-qs" style="display:flex;flex-direction:column;gap:14px;min-width:0"></div>
+      <div id="wz-out" style="display:flex;flex-direction:column;gap:10px;min-width:0"></div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Tezgah 2 · Radar karşılaştırma</h3><span class="tag">en fazla 3 seç · öznel 1–5 puan</span></div>
+    <div class="bench-body split">
+      <div style="min-width:0"><svg id="rd-svg" class="dg" viewBox="-80 0 600 400" style="width:100%;height:auto" role="img" aria-label="Seçili framework'lerin radar grafiği"></svg></div>
+      <div style="min-width:0;display:flex;flex-direction:column;gap:8px"><div id="rd-picks" class="controls"></div><div id="rd-desc" style="display:flex;flex-direction:column;gap:8px"></div></div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Aynı agent, dokuz framework</h3><span class="tag">görev: menzil aracı olan tek bir agent</span></div>
+    <div id="fw-code"></div>
+  </div>
+
+  <div class="bench scroll-x">
+    <table class="t" id="fw-table"></table>
+  </div>
+  <div data-quiz="frameworkler" class="quiz"></div>
+</section>
+
+<!-- ======================================================================= 11 PROJE -->
+<section class="view" data-view="proje" hidden>
+  <div class="head">
+    <span class="eyebrow">Modül 11 · Pusula</span>
+    <h1>Filo Pilot: hepsi bir arada</h1>
+    <p class="lede">Elektrikli kamyon filosu için bir dispeçer asistanı. Siparişe en uygun aracı yük, soğuk zincir, enerji, %15 rezerv ve sürücü saatlerine bakarak seçiyor. Şarj istasyonu öneriyor. Riskli işlemleri onaya sunuyor. Dispeçerin kalıcı tercihlerini hatırlıyor. Kod <code>proje/filo_asistani/</code> altında.</p>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Mimari</h3><span class="tag">her kutu bir modülde öğrendiğin şey</span></div>
+    <div class="bench-body" style="overflow-x:auto"><svg id="arch-svg" class="dg" viewBox="0 0 900 400" style="width:100%;min-width:640px;height:auto" role="img" aria-label="Filo Pilot mimarisi"></svg></div>
+  </div>
+
+  <div class="split">
+    <div class="bench">
+      <div class="bench-head"><h3>Dosyalar</h3></div>
+      <div class="bench-body scroll-x"><table class="t">
+        <tbody>
+          <tr><td><code>veri.py</code></td><td>Araçlar, istasyonlar, siparişler. Gerçek koordinatlar ve enerji modeli (kWh/km, yük etkisi, reefer). Telematik API'si gelince sadece bu dosya değişir.</td></tr>
+          <tr><td><code>araclar.py</code></td><td>7 okuma, 2 yazma aracı. <code>uygunluk_analizi</code> tüm kuralları deterministik kodla kontrol eder. LLM hesap yapmaz.</td></tr>
+          <tr><td><code>agent.py</code></td><td><code>create_agent</code> ve 4 middleware: dinamik prompt (saat + tercihler), çağrı limiti, özetleme, insan onayı.</td></tr>
+          <tr><td><code>cli.py</code></td><td>Streaming terminal arayüzü. Onay isteklerinde onayla, düzenle ya da reddet. <code>--demo</code> ile senaryoyu otomatik oynatır.</td></tr>
+          <tr><td><code>testler.py</code></td><td>11 test, LLM'siz, 2 saniye. Sahte modelle onay akışı ve thread'ler arası hafıza test ediliyor.</td></tr>
+          <tr><td><code>langgraph.json</code></td><td><code>langgraph dev</code> ile LangGraph Studio'da görsel hata ayıklama.</td></tr>
+        </tbody></table></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+<script type="text/x-code" data-lang="bash" data-file="PowerShell · llm-to-agent">
+python proje/filo_asistani/testler.py        # 11/11 test geçti
+python proje/filo_asistani/cli.py --demo     # 5 adımlık senaryo
+python proje/filo_asistani/cli.py            # kendi sorularınla
+
+# LangGraph Studio (opsiyonel)
+pip install "langgraph-cli[inmem]"
+cd proje/filo_asistani; langgraph dev
+</script>
+      <div class="callout mint"><b>Testi LLM'siz yazmak.</b> <code>FakeMessagesListChatModel</code> önceden yazılmış AIMessage'ları sırayla döndürür. "Model gorev_ata'yı çağırınca grafik duruyor mu, ret verilince atama yapılmıyor mu?" gibi akış soruları böylece modelin keyfine kalmadan test edilir. Modelin kalitesini ölçmek ayrı bir iş. Onun için LangSmith evaluation var.</div>
+    </div>
+  </div>
+
+  <div class="bench">
+    <div class="bench-head"><h3>Demo senaryosu</h3><span class="tag">qwen3:8b · yerel · cli.py --demo</span></div>
+    <div class="bench-body"><div id="demo-log" class="msgs" style="max-height:520px;overflow-y:auto"></div></div>
+  </div>
+
+  <div class="split">
+    <div class="bench">
+      <div class="bench-head"><h3>Kendin dene: alıştırmalar</h3><span class="tag">kolaydan zora</span></div>
+      <div class="bench-body" id="ex-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+    <div class="bench">
+      <div class="bench-head"><h3>Üretime giden yol</h3><span class="tag" id="prod-count"></span></div>
+      <div class="bench-body" id="prod-list" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+  <div data-quiz="proje" class="quiz"></div>
+</section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/core.js"></script>
+<script src="js/llm.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/agent.js"></script>
+<script src="js/lcel.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/three-scenes.js"></script>
+<script src="js/multi-smith.js"></script>
+<script src="js/demo-data.js"></script>
+<script src="js/compare.js"></script>
