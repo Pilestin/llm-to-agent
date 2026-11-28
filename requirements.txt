@@ -1,9 +1,10 @@
-langchain
-langgraph
-langchain-ollama
-langchain-nvidia-ai-endpoints
-langchain_openai
-langchain-google-genai
+# Test edilen sürümler (Kasım 2026)
+langchain>=1.2,<2
+langchain-core>=1.3,<2
+langchain-ollama>=1.1
+langgraph>=1.1,<2
+langsmith>=0.7
+pydantic>=2.10
 ollama
 ipython
 pillow
