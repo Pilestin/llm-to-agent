@@ -20,6 +20,7 @@ llm = ChatOllama(
     model="qwen2.5:3b",
     validate_model_on_init=True,
     temperature=0,
+    base_url="http://localhost:11434"  
 ).bind_tools([validate_user])
 
 result = llm.invoke(
@@ -28,5 +29,21 @@ result = llm.invoke(
     "Houston TX."
 )
 
+import json 
 if isinstance(result, AIMessage) and result.tool_calls:
-    print(result.tool_calls)
+    print("---------------"*5)
+    print("AI Full Response:")
+    print(json.dumps(result.model_dump(), indent=4, ensure_ascii=False))
+    
+    
+    print("---------------"*5)
+    print("Tool Calls:")
+    print(json.dumps(result.tool_calls, indent=4, ensure_ascii=False))
+    
+    
+    
+    
+    print("---------------"*5)
+    print("AI Content:")
+    print(json.dumps(result.content, indent=4, ensure_ascii=False))
+    print("burası çokomelli. AI content boş geldi çünkü tool çağrısı yapıldı")

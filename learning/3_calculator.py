@@ -7,7 +7,8 @@ from langchain_ollama import ChatOllama
 model = ChatOllama(
     model="qwen3:8b",
     temperature=0,
-    # other params...
+    # other params...,
+    base_url="http://localhost:11434"
 )
 
 # model = init_chat_model(
@@ -143,9 +144,9 @@ agent_builder.add_edge("tool_node", "llm_call")
 agent = agent_builder.compile()
 
 # Show the agent
-# from IPython.display import Image, display
-# # display(Image(agent.get_graph(xray=True).draw_mermaid_png()))
-# # Grafiği oluştur
+from IPython.display import Image, display
+# display(Image(agent.get_graph(xray=True).draw_mermaid_png()))
+# Grafiği oluştur
 # png_data = agent.get_graph(xray=True).draw_mermaid_png()
 
 # # Dosya olarak kaydet

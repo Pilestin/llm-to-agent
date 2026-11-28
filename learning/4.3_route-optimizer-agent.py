@@ -1,5 +1,9 @@
 
 
+import json
+import re
+import uuid
+
 from langchain.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain.tools import tool
 from langchain_ollama import ChatOllama
@@ -119,6 +123,32 @@ model = ChatOllama(
 model_with_tools = model.bind_tools([objective, optimize_route])
 
 
+def _parse_tool_call_from_text(content: str) -> dict | None:
+    """Model tool call'ı JSON metin olarak döndürdüğünde parse eder."""
+    try:
+        match = re.search(r'\{.*\}', content, re.DOTALL)
+        if match:
+            data = json.loads(match.group())
+            name = data.get("name") or data.get("function", {}).get("name")
+            args = data.get("arguments") or data.get("parameters") or {}
+            if name and name in ("objective", "optimize_route"):
+                return {"name": name, "args": args, "id": str(uuid.uuid4())}
+    except (json.JSONDecodeError, AttributeError):
+        pass
+    return None
+
+
+def _invoke_tool(tool_call: dict) -> str:
+    try:
+        if tool_call["name"] == "objective":
+            return str(objective.invoke(tool_call["args"]))
+        elif tool_call["name"] == "optimize_route":
+            return str(optimize_route.invoke(tool_call["args"]))
+        return f"Desteklenmeyen tool: {tool_call['name']}"
+    except Exception as exc:
+        return f"HATA: {exc}"
+
+
 def run_route_chat(user_prompt: str) -> str:
     """Kullanıcı isteğini alır, objective tool'unu kullanarak sonucu döner."""
     messages = [
@@ -134,24 +164,23 @@ def run_route_chat(user_prompt: str) -> str:
         HumanMessage(content=user_prompt),
     ]
 
-    for _ in range(3):
+    for _ in range(5):
         ai_message = model_with_tools.invoke(messages)
         messages.append(ai_message)
 
+        tool_calls = []
         if isinstance(ai_message, AIMessage) and ai_message.tool_calls:
-            for tool_call in ai_message.tool_calls:
-                try:
-                    if tool_call["name"] == "objective":
-                        observation = objective.invoke(tool_call["args"])
-                    elif tool_call["name"] == "optimize_route":
-                        observation = optimize_route.invoke(tool_call["args"])
-                    else:
-                        observation = f"Desteklenmeyen tool: {tool_call['name']}"
-                except Exception as exc:
-                    observation = f"HATA: {exc}"
+            tool_calls = ai_message.tool_calls
+        elif isinstance(ai_message, AIMessage) and ai_message.content:
+            parsed = _parse_tool_call_from_text(str(ai_message.content))
+            if parsed:
+                tool_calls = [parsed]
 
+        if tool_calls:
+            for tool_call in tool_calls:
+                observation = _invoke_tool(tool_call)
                 messages.append(
-                    ToolMessage(content=str(observation), tool_call_id=tool_call["id"])
+                    ToolMessage(content=observation, tool_call_id=tool_call["id"])
                 )
             continue
 
@@ -169,4 +198,5 @@ if __name__ == "__main__":
             break
 
         answer = run_route_chat(user_input)
+        
         print(f"Ajan: {answer}")

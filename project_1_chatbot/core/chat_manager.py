@@ -62,7 +62,6 @@ def stream_response(messages):
             tool_name = tool_call["name"]
 
             if tool_name == "get_current_time":
-
                 from tools.datetime_tools import (
                     get_current_time
                 )
@@ -74,7 +73,47 @@ def stream_response(messages):
                         tool_call_id=tool_call["id"]
                     )
                 )
-        # SECOND LLM CALL
+                
+            elif tool_name == "objective":
+                from tools.routing_tools import objective
+
+                tool_result = objective.invoke(tool_call["args"])
+                formatted_messages.append(
+                    ToolMessage(
+                        content=str(tool_result),
+                        tool_call_id=tool_call["id"]
+                    )
+                )
+                
+            elif tool_name == "optimize_route":
+                from tools.routing_tools import optimize_route
+
+                tool_result = optimize_route.invoke(tool_call["args"])
+                formatted_messages.append(
+                    ToolMessage(
+                        content=str(tool_result),
+                        tool_call_id=tool_call["id"]
+                    )
+                )
+            
+            elif tool_name == "helper":
+                from tools.routing_tools import helper
+
+                tool_result = helper.invoke()
+                formatted_messages.append(
+                    ToolMessage(
+                        content=str(tool_result),
+                        tool_call_id=tool_call["id"]
+                    )
+                )
+            
+            else:
+                formatted_messages.append(
+                    ToolMessage(
+                        content=f"Desteklenmeyen tool: {tool_name}",
+                        tool_call_id=tool_call["id"]
+                    )
+                )
 
         full_response = ""
 

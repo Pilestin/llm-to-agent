@@ -87,6 +87,5 @@ Burada basit tutmak için özellikle bazı detaylara girmedim.
 değiştirerek rota optimizasyonu yapmaya çalıştım. Burada önemli olan bir sonraki kodda bunu bir tool olarak tanımlayarak 
 LLM'in bu tool'u kullanarak rota optimizasyonu yapmasını sağlamak. 
 
-Kodu copilotun her boka girip beni sinir etmesi dışında ben yazdım. AQ copilotu hala bir şey öneriyor yorum satırında bile. 
 Ama rota listesinin son elemanını başa almayı o önerdi gg. 
 """

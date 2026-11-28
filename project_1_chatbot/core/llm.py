@@ -2,6 +2,7 @@ from langchain_ollama import ChatOllama
 
 # Toollar 
 from tools.datetime_tools import get_current_time
+from tools.routing_tools import objective, optimize_route, helper
 
 def get_llm():
     llm =  ChatOllama(
@@ -10,7 +11,10 @@ def get_llm():
     )
     
     tools = [
-        get_current_time
+        get_current_time,
+        objective, 
+        optimize_route,
+        helper
     ]
     
     llm_with_tools = llm.bind_tools(tools)

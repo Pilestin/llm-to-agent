@@ -1,9 +1,11 @@
 langchain
 langgraph
 langchain-ollama
+langchain-nvidia-ai-endpoints
 langchain_openai
 langchain-google-genai
 ollama
 ipython
 pillow
-dotenv
+python-dotenv
+streamlit
